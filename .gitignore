@@ -1,0 +1,13 @@
+node_modules
+dist
+coverage
+playwright-report
+test-results
+.env
+.env.*
+data/*.db
+.agent-runs/
+.serena/
+AGENTS.md
+daily-task/
+docs/superpowers/
