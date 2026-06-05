@@ -1,87 +1,56 @@
 import type { PortfolioState } from "./hooks/usePortfolio";
 
+import { createDecisionSupportRow } from "./components/DecisionSupportRow";
+import { createHeroControlRow } from "./components/HeroControlRow";
+import { createSystemStrip } from "./components/SystemStrip";
 import { createBalancesPanel } from "./components/BalancesPanel";
 import { createPositionsTable } from "./components/PositionsTable";
 import { createRefreshButton } from "./components/RefreshButton";
-import { createStatusCard } from "./components/StatusCard";
+import { deriveDashboardViewModel } from "./dashboard/viewModel";
 import { createPortfolioStore } from "./hooks/usePortfolio";
-
-export interface AppOptions {
-  brokerId?: "ibkr" | "fubon";
-}
-
-function formatLastSync(value: string | null): string {
-  if (value === null) {
-    return "Never";
-  }
-
-  return new Date(value).toLocaleString("en-US", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
-}
 
 function renderAppState(container: HTMLElement, state: PortfolioState, refresh: () => Promise<void>) {
   container.replaceChildren();
+  const vm = deriveDashboardViewModel(state);
 
   const page = document.createElement("main");
   page.className = "app-shell";
-
-  const header = document.createElement("header");
-  header.className = "app-header";
-
-  const titleBlock = document.createElement("div");
-  titleBlock.className = "app-header__copy";
-
-  const title = document.createElement("h1");
-  title.textContent = "Portfolio Dashboard";
-
-  const subtitle = document.createElement("p");
-  subtitle.textContent = state.account?.displayName ?? "Broker-agnostic portfolio sync monitor";
-
-  titleBlock.append(title, subtitle);
-  header.append(titleBlock);
-  header.append(
-    createRefreshButton({
-      disabled: state.isRefreshing,
-      onClick: () => {
-        void refresh();
-      },
-    }),
+  page.append(
+    createHeroControlRow(
+      vm,
+      createRefreshButton({
+        disabled: state.isRefreshing,
+        onClick: () => {
+          void refresh();
+        },
+      }),
+    ),
+    createDecisionSupportRow(vm),
+    createPositionsWorkspace(state),
+    createSystemStrip(vm),
   );
-
-  const statusGrid = document.createElement("section");
-  statusGrid.className = "status-grid";
-  statusGrid.append(
-    createStatusCard({
-      label: "Auth Status",
-      value: state.account?.authStatus ?? "unknown",
-    }),
-    createStatusCard({
-      label: "Last Sync",
-      value: formatLastSync(state.account?.lastSyncedAt ?? null),
-    }),
-    createStatusCard({
-      label: "Broker",
-      value: state.account?.brokerId ?? "not connected",
-    }),
-  );
-
-  page.append(header, statusGrid);
-
-  if (state.error !== null) {
-    const errorBanner = document.createElement("p");
-    errorBanner.className = "error-banner";
-    errorBanner.textContent = state.error;
-    page.append(errorBanner);
-  }
-
-  const contentGrid = document.createElement("section");
-  contentGrid.className = "content-grid";
-  contentGrid.append(createBalancesPanel(state.balances), createPositionsTable(state.positions));
-
-  page.append(contentGrid);
   container.append(page);
+}
+
+function createPositionsWorkspace(state: PortfolioState): HTMLElement {
+  const section = document.createElement("section");
+  section.className = "positions-workspace";
+  section.setAttribute("data-testid", "positions-workspace");
+
+  const title = document.createElement("h2");
+  title.className = "panel__title";
+  title.textContent = state.account?.displayName ?? "Portfolio Workspace";
+
+  const content = document.createElement("div");
+  content.className = "content-grid";
+  content.append(createBalancesPanel(state.balances), createPositionsTable(state.positions));
+
+  section.append(title, content);
+  return section;
+}
+
+export interface AppOptions {
+  brokerId?: "ibkr" | "fubon";
 }
 
 export function createApp({ brokerId = "ibkr" }: AppOptions = {}): HTMLElement {
