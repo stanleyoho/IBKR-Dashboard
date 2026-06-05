@@ -48,7 +48,7 @@ test.afterAll(() => {
   viteServer = null;
 });
 
-test("shows refresh controls and sync/auth summary", async ({ page }) => {
+test("renders hero, decision support, positions workspace, and system strip", async ({ page }) => {
   await page.route("**/api/refresh", async (route) => {
     await route.fulfill({
       status: 200,
@@ -56,29 +56,38 @@ test("shows refresh controls and sync/auth summary", async ({ page }) => {
       body: JSON.stringify({
         account: {
           brokerId: "ibkr",
-          accountId: "DU123456",
-          displayName: "Primary IBKR Account",
+          accountId: "DU1234567",
+          displayName: "Interactive Brokers",
           authStatus: "authenticated",
-          lastSyncedAt: "2026-06-04T02:00:00.000Z",
+          lastSyncedAt: "2026-06-05T09:30:00.000Z",
         },
         balances: {
           brokerId: "ibkr",
-          accountId: "DU123456",
-          netLiquidation: 2500,
-          cash: 1000,
-          buyingPower: 5000,
+          accountId: "DU1234567",
+          netLiquidation: 150000,
+          cash: 25000,
+          buyingPower: 50000,
           currency: "USD",
-          updatedAt: "2026-06-04T02:00:00.000Z",
+          updatedAt: "2026-06-05T09:30:00.000Z",
         },
         positions: [
           {
             brokerId: "ibkr",
-            accountId: "DU123456",
+            accountId: "DU1234567",
             symbol: "AAPL",
-            quantity: 10,
-            marketValue: 1800.5,
+            quantity: 25,
+            marketValue: 5050,
             currency: "USD",
-            updatedAt: "2026-06-04T02:00:00.000Z",
+            updatedAt: "2026-06-05T09:30:00.000Z",
+          },
+          {
+            brokerId: "ibkr",
+            accountId: "DU1234567",
+            symbol: "MSFT",
+            quantity: 10,
+            marketValue: 4300,
+            currency: "USD",
+            updatedAt: "2026-06-05T09:30:00.000Z",
           },
         ],
       }),
@@ -86,14 +95,26 @@ test("shows refresh controls and sync/auth summary", async ({ page }) => {
   });
 
   await page.goto(BASE_URL);
-
-  await expect(page.getByRole("button", { name: "Refresh" })).toBeVisible();
-  await expect(page.getByText("Auth Status")).toBeVisible();
-  await expect(page.getByText("Last Sync")).toBeVisible();
-
   await page.getByRole("button", { name: "Refresh" }).click();
 
-  await expect(page.getByText("authenticated")).toBeVisible();
-  await expect(page.getByText("Primary IBKR Account")).toBeVisible();
-  await expect(page.getByText("AAPL")).toBeVisible();
+  await expect(page.getByTestId("hero-control-row")).toBeVisible();
+  await expect(page.getByTestId("decision-support-row")).toBeVisible();
+  await expect(page.getByTestId("positions-workspace")).toBeVisible();
+  await expect(page.getByTestId("system-strip")).toBeVisible();
+});
+
+test("shows action-required system state when refresh fails", async ({ page }) => {
+  await page.route("**/api/refresh", async (route) => {
+    await route.fulfill({
+      status: 500,
+      contentType: "application/json",
+      body: JSON.stringify({ error: "IBKR session expired" }),
+    });
+  });
+
+  await page.goto(BASE_URL);
+  await page.getByRole("button", { name: "Refresh" }).click();
+
+  await expect(page.getByTestId("system-state-pill")).toHaveText(/action required/i);
+  await expect(page.getByTestId("system-strip")).toContainText(/ibkr session expired/i);
 });
