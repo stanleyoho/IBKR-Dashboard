@@ -1,5 +1,7 @@
 import type { DashboardViewModel } from "../dashboard/viewModel";
 
+import { createSystemHealthPanel } from "./SystemHealthPanel";
+
 function createMetricCard(label: string, value: string): HTMLElement {
   const card = document.createElement("article");
   card.className = "hero-metric-card";
@@ -14,22 +16,6 @@ function createMetricCard(label: string, value: string): HTMLElement {
 
   card.append(labelElement, valueElement);
   return card;
-}
-
-function createControlItem(label: string, value: string): HTMLElement {
-  const row = document.createElement("div");
-  row.className = "hero-control-item";
-
-  const labelElement = document.createElement("span");
-  labelElement.className = "hero-control-item__label";
-  labelElement.textContent = label;
-
-  const valueElement = document.createElement("span");
-  valueElement.className = "hero-control-item__value";
-  valueElement.textContent = value;
-
-  row.append(labelElement, valueElement);
-  return row;
 }
 
 export function createHeroControlRow(
@@ -53,23 +39,8 @@ export function createHeroControlRow(
   }
 
   const controls = document.createElement("aside");
-  controls.className = "hero-controls panel";
-
-  const title = document.createElement("h2");
-  title.className = "panel__title";
-  title.textContent = "System Health";
-
-  const items = document.createElement("div");
-  items.className = "hero-controls__items";
-  items.append(
-    createControlItem("Auth", vm.system.authStatus),
-    createControlItem("Sync", vm.system.syncStatus),
-    createControlItem("Polling", vm.system.pollingStatus),
-    createControlItem("Last Sync", vm.system.lastSync),
-    createControlItem("Next Refresh", vm.system.nextRefresh),
-  );
-
-  controls.append(title, refreshButton, items);
+  controls.className = "hero-controls";
+  controls.append(refreshButton, createSystemHealthPanel(vm.system));
   section.append(metrics, controls);
 
   return section;
