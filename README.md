@@ -31,6 +31,8 @@ This repository now has two tracks:
 - `GET /api/market/snapshot`
 - Risk and rule engine for cash buffer, exposure, hedge conflict, QQQ support, semiconductor pressure, and market mode
 - `GET /api/risk/summary`
+- Deterministic daily report engine with facts, inferences, uncertainties, guardrails, and disclaimer
+- `POST /api/reports/daily`
 - GitHub Actions CI for frontend PoC and FastAPI API
 - PostgreSQL-backed repository integration test in CI
 - API Docker build in CI
@@ -44,6 +46,7 @@ This repository now has two tracks:
 - Production market data provider API key integration
 - Tick-level feed, order book, or options Greeks
 - AI autonomous investment decisions
+- External LLM report generation as a required runtime dependency
 - Complex backtesting
 - Production deployment
 
@@ -131,6 +134,7 @@ POST /api/market/refresh
 GET /api/market/watchlist
 GET /api/market/snapshot?symbols=QQQ,SOXX,SMH,SOXS
 GET /api/risk/summary
+POST /api/reports/daily
 ```
 
 `POST /api/portfolio/refresh` requires a local authenticated IBKR Client Portal Gateway session.
@@ -155,5 +159,6 @@ This machine currently does not have the `docker` CLI installed, so local Docker
 - [IBKR Auth Flow Runbook](docs/runbooks/ibkr-auth-flow.md)
 - [Market Data Layer Runbook](docs/runbooks/market-data-layer.md)
 - [Risk Engine Runbook](docs/runbooks/risk-engine.md)
+- [Report Engine Runbook](docs/runbooks/report-engine.md)
 - [Portfolio PoC Overview](docs/product/portfolio-poc-overview.md)
 - [Phase 1 Extraction Map](docs/architecture/phase-1-extraction-map.md)

@@ -12,10 +12,12 @@ FastAPI mainline for the read-only IBKR portfolio sync service and market data l
 - `GET /api/market/watchlist`
 - `GET /api/market/snapshot`
 - `GET /api/risk/summary`
+- `POST /api/reports/daily`
 - PostgreSQL schema managed by Alembic
 - Read-only IBKR Client Portal Gateway integration
 - Fixture market data provider for CI and local dev
 - Risk and rule engine for market mode and exposure checks
+- Deterministic report engine with facts, inferences, uncertainties, and guardrails
 - No order placement
 
 ## Environment
@@ -108,6 +110,18 @@ curl http://localhost:8000/api/risk/summary
 ```
 
 Current MVP rules cover cash buffer, leveraged technology exposure, high beta satellite exposure, SOXS hedge conflict, QQQ support, semiconductor MA20 pressure, and the short-term-only SOXS trade window.
+
+## Report Engine Check
+
+The report engine generates a deterministic daily report from request notes and risk summary inputs. It does not require an external LLM provider in the MVP.
+
+```bash
+curl -X POST http://localhost:8000/api/reports/daily \
+  -H 'Content-Type: application/json' \
+  -d '{"portfolio_note":"Cash is intentionally high.","macro_notes":["CPI next week"],"watchlist":["QQQ","SOXX","SMH","SOXS"]}'
+```
+
+Report sections separate `facts`, `inferences`, `uncertainties`, and `guardrails`, and every response includes a disclaimer.
 
 ## Verification
 
