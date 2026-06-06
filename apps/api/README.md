@@ -1,6 +1,6 @@
 # IBKR Dashboard API
 
-FastAPI mainline for the Phase 1 read-only IBKR portfolio sync service.
+FastAPI mainline for the read-only IBKR portfolio sync service and market data layer.
 
 ## Scope
 
@@ -8,8 +8,12 @@ FastAPI mainline for the Phase 1 read-only IBKR portfolio sync service.
 - `GET /api/brokers/ibkr/auth-status`
 - `POST /api/portfolio/refresh`
 - `GET /api/portfolio/snapshot`
+- `POST /api/market/refresh`
+- `GET /api/market/watchlist`
+- `GET /api/market/snapshot`
 - PostgreSQL schema managed by Alembic
 - Read-only IBKR Client Portal Gateway integration
+- Fixture market data provider for CI and local dev
 - No order placement
 
 ## Environment
@@ -78,6 +82,20 @@ curl http://localhost:8000/api/portfolio/snapshot
 ```
 
 `/api/portfolio/refresh` requires an authenticated local IBKR Gateway session.
+
+## Market Data Checks
+
+The market data layer currently defaults to the `fixture` provider. This keeps local dev and CI deterministic while the provider boundary is stabilized.
+
+```bash
+curl -X POST http://localhost:8000/api/market/refresh \
+  -H 'Content-Type: application/json' \
+  -d '{"symbols":["QQQ","SOXX","SMH","SOXS"],"lookback_days":90,"provider":"fixture"}'
+curl http://localhost:8000/api/market/watchlist
+curl 'http://localhost:8000/api/market/snapshot?symbols=QQQ,SOXX,SMH,SOXS'
+```
+
+Snapshot responses include `freshness`. Symbols without stored bars return `missing_data` instead of raising a server error.
 
 ## Verification
 

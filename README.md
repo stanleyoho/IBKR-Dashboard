@@ -9,12 +9,12 @@ Single-user, read-only portfolio sync workspace for Interactive Brokers first, w
 This repository now has two tracks:
 
 - `src/`: original TypeScript/Fastify/Vite/SQLite PoC, preserved as product reference and UI slice.
-- `apps/api/`: Phase 1 FastAPI/PostgreSQL mainline for IBKR read-only sync.
+- `apps/api/`: FastAPI/PostgreSQL mainline for IBKR read-only sync and market data.
 
 目前 repo 有兩條線：
 
 - `src/`：原本 TypeScript/Fastify/Vite/SQLite PoC，保留作為產品與 UI 參考。
-- `apps/api/`：Phase 1 FastAPI/PostgreSQL 主線，負責 IBKR read-only sync。
+- `apps/api/`：FastAPI/PostgreSQL 主線，負責 IBKR read-only sync 與 market data layer。
 
 ## Implemented
 
@@ -25,6 +25,10 @@ This repository now has two tracks:
 - IBKR accounts / ledger / positions refresh flow
 - `POST /api/portfolio/refresh`
 - `GET /api/portfolio/snapshot`
+- Market data watchlist, OHLCV bars, indicators, refresh jobs, and snapshot API
+- `POST /api/market/refresh`
+- `GET /api/market/watchlist`
+- `GET /api/market/snapshot`
 - GitHub Actions CI for frontend PoC and FastAPI API
 - PostgreSQL-backed repository integration test in CI
 - API Docker build in CI
@@ -35,6 +39,8 @@ This repository now has two tracks:
 - Automated trading
 - Fubon adapter
 - Frontend migration from the TypeScript PoC to `apps/api`
+- Production market data provider API key integration
+- Tick-level feed, order book, or options Greeks
 - Production deployment
 
 ## Prerequisites
@@ -117,9 +123,13 @@ GET /health
 GET /api/brokers/ibkr/auth-status
 POST /api/portfolio/refresh
 GET /api/portfolio/snapshot
+POST /api/market/refresh
+GET /api/market/watchlist
+GET /api/market/snapshot?symbols=QQQ,SOXX,SMH,SOXS
 ```
 
 `POST /api/portfolio/refresh` requires a local authenticated IBKR Client Portal Gateway session.
+`POST /api/market/refresh` currently uses the fixture provider by default, so CI and local dev do not require a market data API key.
 
 ## CI
 
@@ -138,5 +148,6 @@ This machine currently does not have the `docker` CLI installed, so local Docker
 
 - [FastAPI API Runbook](apps/api/README.md)
 - [IBKR Auth Flow Runbook](docs/runbooks/ibkr-auth-flow.md)
+- [Market Data Layer Runbook](docs/runbooks/market-data-layer.md)
 - [Portfolio PoC Overview](docs/product/portfolio-poc-overview.md)
 - [Phase 1 Extraction Map](docs/architecture/phase-1-extraction-map.md)
