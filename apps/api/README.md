@@ -11,9 +11,11 @@ FastAPI mainline for the read-only IBKR portfolio sync service and market data l
 - `POST /api/market/refresh`
 - `GET /api/market/watchlist`
 - `GET /api/market/snapshot`
+- `GET /api/risk/summary`
 - PostgreSQL schema managed by Alembic
 - Read-only IBKR Client Portal Gateway integration
 - Fixture market data provider for CI and local dev
+- Risk and rule engine for market mode and exposure checks
 - No order placement
 
 ## Environment
@@ -96,6 +98,16 @@ curl 'http://localhost:8000/api/market/snapshot?symbols=QQQ,SOXX,SMH,SOXS'
 ```
 
 Snapshot responses include `freshness`. Symbols without stored bars return `missing_data` instead of raising a server error.
+
+## Risk Engine Check
+
+The risk engine turns portfolio and market context into exposure breakdowns, rule evaluations, and market mode.
+
+```bash
+curl http://localhost:8000/api/risk/summary
+```
+
+Current MVP rules cover cash buffer, leveraged technology exposure, high beta satellite exposure, SOXS hedge conflict, QQQ support, semiconductor MA20 pressure, and the short-term-only SOXS trade window.
 
 ## Verification
 
