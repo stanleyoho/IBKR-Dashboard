@@ -12,3 +12,27 @@ services:
       DATABASE_PATH: data/portfolio.db
     volumes:
       - ./data:/app/data
+
+  api:
+    build:
+      context: ./apps/api
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql+asyncpg://ibkr:ibkr@postgres:5432/ibkr_dashboard
+    depends_on:
+      - postgres
+
+  postgres:
+    image: postgres:16
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: ibkr
+      POSTGRES_PASSWORD: ibkr
+      POSTGRES_DB: ibkr_dashboard
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+
+volumes:
+  postgres-data:
