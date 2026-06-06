@@ -1,13 +1,36 @@
-node_modules
-dist
-coverage
-playwright-report
-test-results
+# Node / Vite
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+
+# Local data
+data/
+*.db
+*.sqlite
+*.sqlite3
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Environment
 .env
 .env.*
-data/*.db
+!.env.example
+
+# Local agent/tooling state
 .agent-runs/
 .serena/
 AGENTS.md
 daily-task/
 docs/superpowers/
+
+# OS / editor
+.DS_Store
