@@ -22,6 +22,10 @@ function resolveApiBaseUrl(): string {
   }
 
   if (typeof window !== "undefined") {
+    if (window.location.protocol === "file:") {
+      return "http://127.0.0.1:3001";
+    }
+
     return `${window.location.protocol}//${window.location.hostname}:3001`;
   }
 

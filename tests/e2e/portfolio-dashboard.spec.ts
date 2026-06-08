@@ -1,52 +1,4 @@
-import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { expect, test } from "playwright/test";
-
-const PORT = 4173;
-const BASE_URL = `http://127.0.0.1:${PORT}`;
-
-let viteServer: ChildProcessWithoutNullStreams | null = null;
-
-async function waitForServer(url: string): Promise<void> {
-  const deadline = Date.now() + 20_000;
-
-  while (Date.now() < deadline) {
-    try {
-      const response = await fetch(url);
-
-      if (response.ok) {
-        return;
-      }
-    } catch {
-      // Retry until the Vite dev server is ready.
-    }
-
-    await new Promise((resolve) => setTimeout(resolve, 250));
-  }
-
-  throw new Error(`Timed out waiting for ${url}`);
-}
-
-test.beforeAll(async () => {
-  viteServer = spawn(
-    process.platform === "win32" ? "npx.cmd" : "npx",
-    ["vite", "--host", "127.0.0.1", "--port", String(PORT)],
-    {
-      cwd: process.cwd(),
-      stdio: "pipe",
-    },
-  );
-
-  viteServer.stderr.on("data", (chunk) => {
-    process.stderr.write(chunk);
-  });
-
-  await waitForServer(BASE_URL);
-});
-
-test.afterAll(() => {
-  viteServer?.kill("SIGTERM");
-  viteServer = null;
-});
 
 test("renders hero, decision support, positions workspace, and system strip", async ({ page }) => {
   await page.route("**/api/refresh", async (route) => {
@@ -94,13 +46,20 @@ test("renders hero, decision support, positions workspace, and system strip", as
     });
   });
 
-  await page.goto(BASE_URL);
+  await page.goto("/");
   await page.getByRole("button", { name: "Refresh" }).click();
 
   await expect(page.getByTestId("hero-control-row")).toBeVisible();
   await expect(page.getByTestId("decision-support-row")).toBeVisible();
   await expect(page.getByTestId("positions-workspace")).toBeVisible();
   await expect(page.getByTestId("system-strip")).toBeVisible();
+  await expect(page.locator(".hero-control-row")).toBeVisible();
+  await expect(page.locator(".system-health-panel")).toBeVisible();
+  await expect(
+    page.locator(
+      ".system-state-pill--stable, .system-state-pill--attention, .system-state-pill--action-required",
+    ),
+  ).toHaveCount(1);
 });
 
 test("shows action-required system state when refresh fails", async ({ page }) => {
@@ -112,7 +71,7 @@ test("shows action-required system state when refresh fails", async ({ page }) =
     });
   });
 
-  await page.goto(BASE_URL);
+  await page.goto("/");
   await page.getByRole("button", { name: "Refresh" }).click();
 
   await expect(page.getByTestId("system-state-pill")).toHaveText(/action required/i);
