@@ -29,7 +29,7 @@ Implemented today:
 - manual `Refresh` flow from UI to `/api/refresh`
 - polling service wiring for brokers that support polling
 - local SQLite persistence
-- portfolio dashboard UI
+- redesigned dual-core portfolio dashboard UI
 - Dockerfile, `docker-compose.yml`, and an IBKR auth runbook
 
 目前已完成：
@@ -39,8 +39,20 @@ Implemented today:
 - 從 UI 到 `/api/refresh` 的手動 `Refresh` 流程
 - 對支援 polling 的 broker 接上 polling service
 - 本機 SQLite 持久化
-- portfolio dashboard UI
+- 重新設計後的雙核心 portfolio dashboard UI
 - Dockerfile、`docker-compose.yml` 與 IBKR auth runbook
+
+The current dashboard direction centers on:
+
+- a dual-core homepage with `portfolio snapshot + system health`
+- a decision-support row for top holdings, allocation, and concentration cues
+- monitoring states for `stable`, `attention`, and `action-required`
+
+目前 dashboard 主線包括：
+
+- 以 `portfolio snapshot + system health` 為核心的雙欄首頁
+- 顯示前幾大持倉、配置摘要與集中度提示的 decision-support row
+- `stable`、`attention`、`action-required` 三段監控狀態
 
 Current verification status:
 

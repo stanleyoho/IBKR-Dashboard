@@ -36,3 +36,14 @@ This PoC doubles as onboarding material for the later OAuth and multi-broker pha
 - It provides a concrete artifact set for future sales, partner, or implementation conversations.
 
 In practice, this document gives future teammates a short answer to three questions: what the product does now, what it explicitly avoids, and why the current shape is the right foundation for a larger integration program.
+
+## Dashboard Direction
+
+The homepage is intentionally split into four layers:
+
+- portfolio snapshot
+- decision support
+- detailed positions workspace
+- operational system strip
+
+This keeps the product useful for both portfolio review and sync/auth trust checks, without turning the page into either a generic admin dashboard or a full intraday trading terminal.
